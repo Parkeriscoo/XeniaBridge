@@ -1,6 +1,6 @@
 # XeniaBridge
 
-XeniaBridge is a Dashlaunch plugin for modded Xbox 360 consoles. It sends a game's online traffic to a Xenia-WebServices server instead of Xbox LIVE, allowing connections from Xbox 360 to Xenia Netplay
+XeniaBridge is a plugin for modded Xbox 360 consoles. It sends a game's online traffic to a Xenia-WebServices server instead of Xbox LIVE, allowing connections from Xbox 360 to Xenia Netplay
 
 It is experimental: current games tested are CS:GO, Left 4 Dead 2, and Payday 2. Other games may work or fail.
 
