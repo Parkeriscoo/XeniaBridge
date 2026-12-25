@@ -1,0 +1,45 @@
+hooks.cpp
+http.cpp
+main.cpp
+platform.cpp
+session.cpp
+upnp.cpp
+worker.cpp
+xnet.cpp
+core.cpp
+tls.cpp
+Generating Code...
+XexTool v6.6  -  xorloser 2006-2013 (Build Mon Sep 23 14:56:21 2013)
+Reading and parsing input xex file...
+  removed media limit
+  removed region limit
+  removed bounding path limit
+  removed bounding device id limit
+  removed console id restriction
+  removed date restriction
+  removed keyvault privilege restriction
+  removed signed keyvault only limit
+  removed library version limit
+  removed required revocation check
+  removed media id limit
+Creating and writing output xex file...
+Successfully wrote altered xex to E:\Projects\XeniaBridge\XeniaBridgePlugin\dist\devkit\XeniaBridge.xex
+
+E:\Projects\XeniaBridge\XeniaBridgePlugin\dist\devkit\XeniaBridge.xex is devkit encrypted compressed.
+XexTool v6.6  -  xorloser 2006-2013 (Build Mon Sep 23 14:56:21 2013)
+Reading and parsing input xex file...
+  removed media limit
+  removed region limit
+  removed bounding path limit
+  removed bounding device id limit
+  removed console id restriction
+  removed date restriction
+  removed keyvault privilege restriction
+  removed signed keyvault only limit
+  removed library version limit
+  removed required revocation check
+  removed media id limit
+Creating and writing output xex file...
+Successfully wrote altered xex to E:\Projects\XeniaBridge\XeniaBridgePlugin\dist\retail\XeniaBridge.xex
+
+E:\Projects\XeniaBridge\XeniaBridgePlugin\dist\retail\XeniaBridge.xex is retail encrypted compressed.

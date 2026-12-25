@@ -1,0 +1,162 @@
+hooks.cpp
+http.cpp
+main.cpp
+platform.cpp
+session.cpp
+upnp.cpp
+worker.cpp
+xnet.cpp
+core.cpp
+tls.cpp
+Generating Code...
+XexTool v6.6  -  xorloser 2006-2013 (Build Mon Sep 23 14:56:21 2013)
+Reading and parsing input xex file...
+  removed media limit
+  removed region limit
+  removed bounding path limit
+  removed bounding device id limit
+  removed console id restriction
+  removed date restriction
+  removed keyvault privilege restriction
+  removed signed keyvault only limit
+  removed library version limit
+  removed required revocation check
+  removed media id limit
+Creating and writing output xex file...
+Successfully wrote altered xex to E:\Projects\XeniaBridge\XeniaBridgePlugin\build\https\devkit\XeniaBridge.xex
+
+E:\Projects\XeniaBridge\XeniaBridgePlugin\build\https\devkit\XeniaBridge.xex is devkit encrypted compressed.
+XexTool v6.6  -  xorloser 2006-2013 (Build Mon Sep 23 14:56:21 2013)
+Reading and parsing input xex file...
+  removed media limit
+  removed region limit
+  removed bounding path limit
+  removed bounding device id limit
+  removed console id restriction
+  removed date restriction
+  removed keyvault privilege restriction
+  removed signed keyvault only limit
+  removed library version limit
+  removed required revocation check
+  removed media id limit
+Creating and writing output xex file...
+Successfully wrote altered xex to E:\Projects\XeniaBridge\XeniaBridgePlugin\build\https\retail\XeniaBridge.xex
+
+E:\Projects\XeniaBridge\XeniaBridgePlugin\build\https\retail\XeniaBridge.xex is retail encrypted compressed.
+test.cpp
+machine.cpp
+Generating Code...
+Loading and title launches
+  ok   DllMain succeeds
+  ok   the log exists as soon as the plugin loads
+  ok   xam's launch call is hooked
+  ok   xam's own image loads are left alone
+  ok   the dashboard shows that the plugin is loaded
+  ok   the dashboard is not touched
+  ok   every planned import is redirected
+Sign-in
+  ok   XNet starts without security
+  ok   the title sees a player signed in to LIVE
+       signing in ran 44 million instructions
+  ok   online XUID is derived
+  ok   offline XUID is unchanged
+  ok   XUID maps back to the user
+  ok   multiplayer is allowed
+  ok   parental controls still block it
+  ok   NAT type is open
+  ok   logon status is connected
+  ok   the player is told about it
+  ok   the server knows the console
+  ok   XNADDR is an online one
+  ok   XNetQosServiceLookup reports a working service
+The console hosts, Xenia finds it
+  ok   an earlier Xenia host sent the title's queries
+  ok   XSessionCreate as host
+  ok   session ID is an online one
+  ok   Xenia's search finds it
+  ok   another game mode does not
+  ok   the title's own filters apply to the console's session
+  ok   Xenia reads the title's contexts
+  ok   XSessionJoinLocal
+  ok   XSessionJoinRemote for Xenia's player
+  ok   both players are in the session
+  ok   XSessionGetDetails
+  ok   XSessionModify
+  ok   the server has the new slots
+  ok   later context changes reach the server
+  ok   Xenia reads the console's QoS data
+  ok   XSessionLeaveRemote
+  ok   Xenia's player has left
+  ok   XSessionStart and End
+  ok   XSessionDelete
+  ok   Xenia no longer finds it
+Xenia hosts, the console finds and joins it
+  ok   Xenia creates a session
+  ok   with its properties
+  ok   XSessionSearch
+  ok   finds exactly that session
+  ok   with address and slots
+  ok   with contexts, numbers and strings
+  ok   a small buffer is refused safely
+  ok   XSessionSearchByID
+  ok   XNetXnAddrToInAddr gives Xenia's address
+  ok   the connection is ready
+  ok   XNetQosLookup completes
+  ok   with the host's data
+  ok   XNetQosRelease
+  ok   XSessionCreate as guest
+  ok   XSessionJoinLocal as guest
+Game traffic
+  ok   a VDP socket becomes insecure UDP
+  ok   sendto
+  ok   Xenia receives the packet unchanged
+  ok   the first packet sent is logged
+  ok   and the first one received
+  ok   WSARecvFrom
+  ok   the sender's address maps back to the player
+  ok   a join logs the host's address
+  ok   leaving with an empty second player works
+  ok   and the first player has left
+Migration, weighted search and guest exit
+  ok   XSessionMigrateHost to the console
+  ok   the server shows the console as host
+  ok   XSessionDelete
+  ok   the packets of a session are counted
+  ok   unknown sessions are an error
+  ok   XSessionCreate for system link
+  ok   stays off the server
+Sign-out, server outage and restart
+  ok   signing out is seen at once
+  ok   signing in again works
+  ok   an unreachable server is reported
+  ok   the player stays local
+  ok   online sessions fail cleanly
+  ok   logon status comes from the console again
+  ok   Enabled = 0 leaves titles alone
+  ok   a missing sockpatch is reported
+  ok   the server can be given by name
+Launch hook missed, settings missing
+  ok   a game that was not caught at launch still gets online
+  ok   a missing ini is logged
+  ok   and shown on screen
+  ok   the ini can be in the Plugins folder
+Games that keep their networking in DLLs
+  ok   a DLL is redirected when the game loads it
+  ok   and the game gets online through it
+  ok   the game hosts a session
+  ok   quitting to the dashboard removes it from the server
+  ok   DLLs that were already loaded are redirected too
+  ok   system modules are left alone
+Router ports
+  ok   the router is left alone when no router is in between
+  ok   a console behind a router gets online
+  ok   the game opens its ports
+  ok   a port left behind by Xenia now goes to the console
+  ok   a TCP port is opened as TCP
+  ok   another program's port is left alone and reported
+  ok   nothing else is opened
+  ok   quitting closes only the console's ports
+  ok   a router with only permanent entries works
+  ok   a refused takeover is reported
+
+101 checks, 0 failed

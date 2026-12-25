@@ -1,0 +1,13 @@
+tls_test.cpp
+tls.cpp
+Generating Code...
+  ok   openxbl.org (0 HTTP/1.1 200 OK whoami)
+  ok   xenia-netplay-2a0298c0e3f4.herokuapp.com (0 HTTP/1.1 200 OK whoami)
+  ok   a certificate for another name is refused (368 no secure connection)
+  ok   an expired certificate is refused (54 its certificate is out of date, or the console's clock is wrong)
+  ok   a clock that was never set still works (0)
+  ok   changed data is refused (62 its certificate is not from a known authority)
+  ok   a wrong name in the certificate is refused (56 its certificate is for another name)
+  ok   a self-signed certificate is refused (62 its certificate is not from a known authority)
+  ok   an unknown authority is refused (62 its certificate is not from a known authority)
+0 failed

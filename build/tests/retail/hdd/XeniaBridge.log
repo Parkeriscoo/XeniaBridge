@@ -1,0 +1,152 @@
+[ 8570937] XeniaBridge 1.7 loaded
+[ 8570937] Launch hook: installed
+[ 8570937] Launch: default.xex (00000000)
+[ 8570953] Title FFFE07D1 is not a game, leaving it alone
+[ 8579046] Launch: default.xex (00000000)
+[ 8579062] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8579062] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8579078] Module at 83000000: 42 imports redirected
+[ 8579078] XNetStartup: 0
+[ 8579093] GET whoami: HTTP 200
+[ 8579109] DELETE DeleteSessions/002248112233: HTTP 200
+[ 8579125] GET title/4D5307E6/ports: HTTP 200
+[ 8579156] POST players: HTTP 201
+[ 8579156] Online as 127.0.0.3
+[ 8579203] POST title/4D5307E6/sessions: HTTP 201
+[ 8579218] POST title/4D5307E6/sessions/800417e3a530c3e1/properties: HTTP 201
+[ 8579218] Hosting online session 800417e3a530c3e1, flags 2F, slots 6+2
+[ 8579218] Session message B0010 done
+[ 8579281] POST title/4D5307E6/sessions/800417e3a530c3e1/join: HTTP 201
+[ 8579281] Session message B0012 done
+[ 8579312] POST title/4D5307E6/sessions/800417e3a530c3e1/join: HTTP 201
+[ 8579312] Session message B0012 done
+[ 8579328] Session message B001D done
+[ 8579359] POST title/4D5307E6/sessions/800417e3a530c3e1/modify: HTTP 201
+[ 8579359] Session message B0018 done
+[ 8580390] POST title/4D5307E6/sessions/800417e3a530c3e1/properties: HTTP 201
+[ 8580406] POST title/4D5307E6/sessions/800417e3a530c3e1/qos: HTTP 201
+[ 8580437] POST title/4D5307E6/sessions/800417e3a530c3e1/leave: HTTP 201
+[ 8580437] Session message B0013 done
+[ 8580453] Session message B0014 done
+[ 8580468] Session message B0015 done
+[ 8580484] DELETE title/4D5307E6/sessions/800417e3a530c3e1: HTTP 200
+[ 8580484] Session message B0011 done
+[ 8580531] POST title/4D5307E6/sessions/search: HTTP 201
+[ 8580546] GET title/4D5307E6/sessions/80aabbccddeeff01/properties/0: HTTP 200
+[ 8580546] Search 0: 1 session(s)
+[ 8580546] Session message B0016 done
+[ 8580578] POST title/4D5307E6/sessions/search: HTTP 201
+[ 8580578] Search 0: 1 session(s), buffer too small
+[ 8580578] Session message B0016 failed: 80155207
+[ 8580609] GET title/4D5307E6/sessions/80aabbccddeeff01: HTTP 200
+[ 8580609] Session message B001B done
+[ 8580796] GET title/4D5307E6/sessions/80aabbccddeeff01/qos: HTTP 200
+[ 8580812] GET title/4D5307E6/sessions/80aabbccddeeff01: HTTP 200
+[ 8580812] Joining session 80aabbccddeeff01, flags 2E, host 127.0.0.2
+[ 8580812] Session message B0010 done
+[ 8580843] POST title/4D5307E6/sessions/80aabbccddeeff01/prejoin: HTTP 201
+[ 8580843] Session message B0012 done
+[ 8580859] Insecure sockets work
+[ 8580859] bind port 0: 0
+[ 8580875] First packet to 127.0.0.2:53531
+[ 8580890] First packet from 127.0.0.2:53531
+[ 8580937] POST players/find: HTTP 201
+[ 8580953] Session message B0013 done
+[ 8580953] Session message B001D done
+[ 8580984] POST title/4D5307E6/sessions/80aabbccddeeff01/migrate: HTTP 201
+[ 8580984] Now hosting migrated session 8010309747b4682f
+[ 8580984] Session message B001E done
+[ 8581015] Packets with 127.0.0.2: 1 sent, 2 received
+[ 8581031] DELETE title/4D5307E6/sessions/8010309747b4682f: HTTP 200
+[ 8581031] Session message B0011 done
+[ 8581046] Packets with 127.0.0.2: 1 sent, 2 received
+[ 8581046] Session message B0011 failed: 80070057
+[ 8581078] Hosting local session 00d45bb42a9d0b2d, flags 21, slots 4+0
+[ 8581078] Session message B0010 done
+[ 8581093] Launch: default.xex (00000000)
+[ 8581109] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8581109] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:9
+[ 8581140] Module at 84000000: 42 imports redirected
+[ 8581140] XNetStartup: 0
+[ 8583187] GET whoami: no reply from the server
+[ 8583187] Session message B0010 failed: 80155209
+[ 8583203] Launch: default.xex (00000000)
+[ 8583218] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8583234] Turned off for 4D5307E6, by Enabled = 0 or a wrong Server
+[ 8583234] Launch: default.xex (00000000)
+[ 8583265] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8583265] Title 4D5307E6, media 1234ABCD, version 00000201, server localhost:36200
+[ 8583296] Module at 86000000: 42 imports redirected
+[ 8583296] ERROR: insecure networking was refused (10022)
+[ 8583328] XNetStartup: 0
+[ 8583328] ERROR: insecure sockets are refused (error 10042). Set sockpatch = true in launch.ini
+[ 8583562] Title 4D5307E6 was found running
+[ 8583562] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8583562] Title 4D5307E6, media 1234ABCD, version 00000201, server localhost:36200
+[ 8583593] Module at 87000000: 42 imports redirected
+[ 8583812] Title 4D530802 was found running
+[ 8583828] ERROR: XeniaBridge.ini was not found. Looked in:
+[ 8583828]   \Device\Harddisk0\Partition1 (C0000034)
+[ 8583828]   \Device\Harddisk0\Partition1\Plugins (C0000034)
+[ 8583828]   \Device\Mass0 (C0000034)
+[ 8583843]   \Device\Mass0\Plugins (C0000034)
+[ 8583859]   \Device\Mass1 (C0000034)
+[ 8583875]   \Device\Mass1\Plugins (C0000034)
+[ 8583875]   \Device\BuiltInMuUsb\Storage (C0000034)
+[ 8583890]   \Device\BuiltInMuUsb\Storage\Plugins (C0000034)
+[ 8583890]   \Device\Mu0 (C0000034)
+[ 8583906]   \Device\Mu0\Plugins (C0000034)
+[ 8583921] Launch: default.xex (00000000)
+[ 8583937] Settings: \Device\Harddisk0\Partition1\Plugins\XeniaBridge.ini
+[ 8583937] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8583968] Module at 89000000: 42 imports redirected
+[ 8583968] XNetStartup: 0
+[ 8584031] Launch:  (00000000)
+[ 8584031] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8584031] Title 5841125A, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8584046] Module at 8A000000: 1 imports redirected
+[ 8584078] Module at 8B000000: 42 imports redirected
+[ 8584156] Online as 127.0.0.3
+[ 8584187] Hosting online session 800417e3a03ec0e9, flags 2F, slots 6+2
+[ 8584187] Launch: default.xex (00000000)
+[ 8584203] Title FFFE07D1 is not a game, leaving it alone
+[ 8584375] Title 5841125A was found running
+[ 8584375] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8584375] Title 5841125A, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8584390] Module at 8C000000: 1 imports redirected
+[ 8584406] Launch: default.xex (00000000)
+[ 8584421] Module at 8D000000: 42 imports redirected
+[ 8584437] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8584437] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8584453] Module at 83000000: 42 imports redirected
+[ 8584453] XNetStartup: 0
+[ 8584515] Online as 127.0.0.3
+[ 8584515] Insecure sockets work
+[ 8584531] bind port 36210: 0
+[ 8584531] bind port 36211: 0
+[ 8584546] bind port 36212: 0
+[ 8584546] bind port 0: 0
+[ 8585484] Router found at 127.0.0.9:24127
+[ 8585500] Router port 36210 (UDP) now goes to this console, it went to Xenia on 192.168.1.20
+[ 8585500] ERROR: router port 36211 (UDP) belongs to 192.168.1.30, "Other program"
+[ 8585500] Launch: default.xex (00000000)
+[ 8585531] Title FFFE07D1 is not a game, leaving it alone
+[ 8585640] Launch: default.xex (00000000)
+[ 8585656] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8585656] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8585656] Module at 85000000: 42 imports redirected
+[ 8585671] XNetStartup: 0
+[ 8585750] Online as 127.0.0.3
+[ 8585750] Insecure sockets work
+[ 8585750] bind port 36210: 0
+[ 8586687] Launch: default.xex (00000000)
+[ 8586687] Title FFFE07D1 is not a game, leaving it alone
+[ 8586765] Launch: default.xex (00000000)
+[ 8586765] Settings: \Device\Harddisk0\Partition1\XeniaBridge.ini
+[ 8586781] Title 4D5307E6, media 1234ABCD, version 00000201, server 127.0.0.1:36200
+[ 8586796] Module at 87000000: 42 imports redirected
+[ 8586796] XNetStartup: 0
+[ 8586875] Online as 127.0.0.3
+[ 8586875] Insecure sockets work
+[ 8586890] bind port 36210: 0
+[ 8587796] ERROR: the router refused port 36210 (UDP), error 606. It is still in use by Xenia on 192.168.1.20
