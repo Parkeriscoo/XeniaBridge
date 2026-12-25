@@ -73,6 +73,7 @@ int NetDll_XNetQosRelease(int, XNQOS*);
 
 DWORD XamGetOverlappedResult(XOVERLAPPED*, DWORD*, DWORD wait);
 DWORD XamGetCurrentTitleId();
+DWORD XamInputGetState(DWORD user, DWORD flags, XINPUT_STATE*);
 DWORD XamUserGetSigninInfo(DWORD user, DWORD flags, XUSER_SIGNIN_INFO*);
 DWORD XamUserGetXUID(DWORD user, DWORD type, XUID*);
 DWORD XamUserGetIndexFromXUID(XUID xuid, DWORD flags, DWORD* index);
@@ -111,6 +112,8 @@ struct Guard {
 struct Settings {
   bool enabled;
   bool verbose;
+  bool blockLive;         // Keeps games away from the real Xbox LIVE.
+  bool menu;              // Back + LB opens it.
   char host[128];
   char path[64];
   u16 port;
@@ -140,6 +143,9 @@ void logf(const char* format, ...);
 bool settingsLoad();             // Logs why when it fails.
 void notifyUser(const wchar_t* text);
 void* xamExport(DWORD ordinal);
+void liveBlock(bool on);
+bool friendsRead(char* text, int cap);   // Empty when there is no file yet.
+bool friendsWrite(const char* text, int size);
 
 // http.cpp
 struct Reply {
@@ -188,6 +194,18 @@ void xgiObserve(DWORD msg, const void* buffer);
 bool xgiOwns(const XOVERLAPPED* overlapped);
 bool xgiCancel(XOVERLAPPED* overlapped);
 
+struct ListedSession { u64 id, host; u32 filled, slots; };
+int sessionsListed(ListedSession* out, int cap);   // The open ones of this title, -1 without an answer.
+bool sessionJoined(u64 id);
+enum { SESSION_OPEN, SESSION_GONE, SESSION_FULL, SESSION_CLOSED };
+int sessionInfo(u64 id, XSESSION_INFO* out);
+
+// menu.cpp
+void menuReset();
+void menuEnsure();                // Must be called from a title thread.
+void menuButtons(DWORD user, XINPUT_STATE* state);
+bool menuTakeInvite(DWORD user, XINVITE_INFO* out);
+
 // xnet.cpp
 void xnetReset();
 void xnetRemember(const XNADDR& address, const XNKID* session);
@@ -204,6 +222,7 @@ bool hooksInstallLaunch();
 
 // main.cpp
 void titleBegin(HANDLE module);   // A new title is loaded but hasn't run yet.
+void titleBroadcast(DWORD id, ULONG_PTR param);
 void titleOnline();               // Signs in to the server, or keeps it up to date.
 
 inline u64 kidToU64(const XNKID& kid) { u64 v; memcpy(&v, kid.ab, 8); return v; }

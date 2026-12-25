@@ -256,6 +256,20 @@ static DWORD hkMembershipTier(DWORD user) {
   TierFn native = (TierFn)xamExport(0x21B);
   return native ? native(user) : 0;
 }
+static DWORD hkMembershipTierXuid(XUID xuid) {
+  typedef DWORD (*TierFn)(XUID);
+  for (DWORD user = 0; xuid && user < MAX_USERS; ++user) {
+    if (onlineUser(user) && g_title.xuid[user] == xuid) return 6;
+  }
+  TierFn native = (TierFn)xamExport(0x217);
+  return native ? native(xuid) : 0;
+}
+static DWORD hkCachedUserFlags(DWORD user) {
+  typedef DWORD (*FlagsFn)(DWORD);
+  FlagsFn native = (FlagsFn)xamExport(0x222);
+  const DWORD flags = native ? native(user) : 0;
+  return onlineUser(user) ? (flags & ~0x00F00000) | (6 << 20) : flags;   // The membership is in these bits.
+}
 static BOOL hkNotifyGetNext(HANDLE listener, DWORD filter, DWORD* id, ULONG_PTR* param) {
   workersEnsure();
   BOOL result = XNotifyGetNext(listener, filter, id, param);
@@ -266,11 +280,17 @@ static BOOL hkNotifyGetNext(HANDLE listener, DWORD filter, DWORD* id, ULONG_PTR*
   return result;
 }
 
+static DWORD hkInputGetState(DWORD user, DWORD flags, XINPUT_STATE* state) {
+  const DWORD result = XamInputGetState(user, flags, state);
+  if (result == ERROR_SUCCESS && state) menuButtons(user, state);
+  return result;
+}
+
 // ---- Messages ----------------------------------------------------------------------
 enum { APP_XGI = 0xFB, APP_LIVE = 0xFC };
 
 // The questions titles ask to find out whether they can play online.
-static bool liveCall(DWORD msg, void* buffer, DWORD* result) {
+static bool liveCall(DWORD msg, void* buffer, DWORD arguments, DWORD* result) {
   if (!g_title.online) return false;
   switch (msg) {
     case 0x58003:   // Logon status.
@@ -286,6 +306,12 @@ static bool liveCall(DWORD msg, void* buffer, DWORD* result) {
     case 0x58046:
     case 0x58056:
       break;
+    case 0x58023: {   // XInviteGetAcceptedInfo. Each argument is a size and a 64-bit value.
+      const DWORD* list = (const DWORD*)arguments;
+      if (!list || list[0x80] != 2 || !list[3]) return false;
+      if (!menuTakeInvite(*(const DWORD*)list[3], (XINVITE_INFO*)list[7])) return false;
+      break;
+    }
     default:
       return false;
   }
@@ -299,7 +325,7 @@ static DWORD hkInProcessCall(DWORD app, DWORD msg, void* a, DWORD b) {
     xgiObserve(msg, a);
   }
   DWORD result;
-  if (app == APP_LIVE && liveCall(msg, a, &result)) return result;
+  if (app == APP_LIVE && liveCall(msg, a, b, &result)) return result;
   return XMsgInProcessCall((HXAMAPP)app, msg, (UINT_PTR)a, b);
 }
 static DWORD hkStartIO(DWORD app, DWORD msg, XOVERLAPPED* o, void* buffer, DWORD size) {
@@ -366,7 +392,8 @@ static const Hook kTitleHooks[] = {
     {"xam.xex", 0x212, hkCheckPrivilege}, {"xam.xex", 0x21B, hkMembershipTier},
     {"xam.xex", 0x227, hkSigninInfo}, {"xam.xex", 0x28B, hkNotifyGetNext},
     {"xam.xex", 0x1FB, hkOverlappedResult}, {"xam.xex", 0x211, hkIndexFromXuid},
-    {"xam.xex", 0x221, hkIsOnlineEnabled},
+    {"xam.xex", 0x221, hkIsOnlineEnabled}, {"xam.xex", 0x191, hkInputGetState},
+    {"xam.xex", 0x217, hkMembershipTierXuid}, {"xam.xex", 0x222, hkCachedUserFlags},
     {"xboxkrnl.exe", 0x199, hkLoadImage},
 };
 // Only launches are hooked in xam. The images it loads itself are system ones.

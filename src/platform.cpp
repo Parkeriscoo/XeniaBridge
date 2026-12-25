@@ -105,6 +105,8 @@ bool settingsLoad() {
     s_logOn = !core::iniGet(text, size, "Log", value, sizeof(value)) || value[0] != '0';
     logf("Settings: %s", path);
     next.verbose = core::iniGet(text, size, "Verbose", value, sizeof(value)) && value[0] == '1';
+    next.blockLive = !core::iniGet(text, size, "BlockLive", value, sizeof(value)) || value[0] != '0';
+    next.menu = !core::iniGet(text, size, "Menu", value, sizeof(value)) || value[0] != '0';
     next.enabled = !core::iniGet(text, size, "Enabled", value, sizeof(value)) || value[0] != '0';
     if (!core::iniGet(text, size, "Server", value, sizeof(value)) ||
         !core::parseServer(value, next.host, sizeof(next.host), &next.port, next.path,
@@ -128,6 +130,76 @@ bool settingsLoad() {
   }
   g_settings = next;
   return false;
+}
+
+// Switches Dashlaunch's liveblock option while a game runs. The console then can't
+// ask Xbox LIVE for title updates, so it doesn't offer them. This only changes
+// memory, never launch.ini, and an option the player turned on stays on.
+void liveBlock(bool on) {
+  typedef BOOL (*OptionFn)(const char* name, DWORD* value);
+  enum { GET_BY_NAME = 9, SET_BY_NAME = 10 };
+  static bool changed;
+  if (on == changed) return;
+  HANDLE launch;
+  DWORD* info = 0;
+  OptionFn get = 0, set = 0;
+  if (XexGetModuleHandle("launch.xex", &launch) < 0 ||
+      XexGetProcedureAddress(launch, 1, (void**)&info) < 0 || !info || info[0] != 'DL30' ||
+      XexGetProcedureAddress(launch, GET_BY_NAME, (void**)&get) < 0 || !get ||
+      XexGetProcedureAddress(launch, SET_BY_NAME, (void**)&set) < 0 || !set) {
+    logf("Xbox LIVE is not blocked: this needs Dashlaunch 3. Games may ask for title updates");
+    return;
+  }
+  DWORD value = 0;
+  if (on && get("liveblock", &value) && value) {
+    logf("Xbox LIVE is already blocked by launch.ini");
+    return;
+  }
+  value = on;
+  const bool done = set("liveblock", &value) != 0;
+  if (done) changed = on;
+  logf(on ? "Xbox LIVE is blocked while this game runs%s" : "The liveblock setting is back to normal%s", done ? "" : ": FAILED");
+}
+
+// Next to the log.
+static bool friendsPath(char* out, int cap) {
+  const char* const end = strrchr(s_logPath, '\\');
+  return end && _snprintf(out, cap, "%.*s\\XeniaBridge.friends.txt", (int)(end - s_logPath), s_logPath) > 0;
+}
+
+bool friendsRead(char* text, int cap) {
+  enum { STATUS_NO_FILE = 0xC0000034, STATUS_AT_END = 0xC0000011 };
+  char path[80];
+  text[0] = 0;
+  if (!friendsPath(path, sizeof(path))) return false;
+  HANDLE file = openFile(path, FILE_READ_DATA, DISP_OPEN);
+  if (!file) return s_openStatus == (LONG)STATUS_NO_FILE;
+  XB_IO_STATUS io = {0, 0};
+  LARGE_INTEGER start;
+  start.QuadPart = 0;
+  const LONG status = NtReadFile(file, 0, 0, 0, &io, text, cap, &start);
+  NtClose(file);
+  const int size = status < 0 ? 0 : (int)io.Information;
+  if ((status < 0 && status != (LONG)STATUS_AT_END) || size >= cap) {   // Too big to be ours.
+    text[0] = 0;
+    return false;
+  }
+  text[size] = 0;
+  return true;
+}
+
+bool friendsWrite(const char* text, int size) {
+  char path[80];
+  if (!friendsPath(path, sizeof(path))) return false;
+  HANDLE file = openFile(path, FILE_WRITE_DATA, DISP_OVERWRITE_IF);
+  if (!file) return false;
+  XB_IO_STATUS io = {0, 0};
+  LARGE_INTEGER start;
+  start.QuadPart = 0;
+  const LONG status = size ? NtWriteFile(file, 0, 0, 0, &io, text, size, &start) : 0;
+  NtFlushBuffersFile(file, &io);
+  NtClose(file);
+  return status >= 0;
 }
 
 void* xamExport(DWORD ordinal) {

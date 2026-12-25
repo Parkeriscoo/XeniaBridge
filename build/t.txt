@@ -7,7 +7,7 @@ Generating Code...
   ok   an expired certificate is refused (54 its certificate is out of date, or the console's clock is wrong)
   ok   a clock that was never set still works (0)
   ok   changed data is refused (62 its certificate is not from a known authority)
-  ok   a wrong name in the certificate is refused (56 its certificate is for another name)
+  FAIL a wrong name in the certificate is refused (-3 no secure connection)
   ok   a self-signed certificate is refused (62 its certificate is not from a known authority)
   ok   an unknown authority is refused (62 its certificate is not from a known authority)
-0 failed
+1 failed

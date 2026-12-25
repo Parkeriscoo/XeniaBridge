@@ -42,6 +42,7 @@ void titleBegin(HANDLE module) {
   httpReset();
   workersReset();
   sessionsReset();
+  menuReset();
   xnetReset();
   upnpReset();
   hooksNewTitle();
@@ -51,13 +52,16 @@ void titleBegin(HANDLE module) {
   s_nextTry = GetTickCount();
 
   if (!id || !isGame(id->titleId)) {
+    liveBlock(false);
     logf("Title %08X is not a game, leaving it alone", s_begunId);
     return;
   }
   if (!settingsLoad()) {
+    liveBlock(false);
     notifyUser(L"XeniaBridge: XeniaBridge.ini not found");
     return;
   }
+  liveBlock(g_settings.enabled && g_settings.blockLive);
   if (!g_settings.enabled) {
     logf("Turned off for %08X, by Enabled = 0 or a wrong Server", id->titleId);
     return;
@@ -78,7 +82,7 @@ static void deleteSessions(const u8* mac) {
   httpRequest("DELETE", path, 0, 0, false, &reply);
 }
 
-static void broadcast(DWORD id, ULONG_PTR param) {
+void titleBroadcast(DWORD id, ULONG_PTR param) {
   typedef void (*BroadcastFn)(DWORD, ULONG_PTR);
   BroadcastFn fn = (BroadcastFn)xamExport(0x28E);
   if (fn) fn(id, param);
@@ -180,9 +184,9 @@ void titleOnline() {
     logf("Online as %s", g_title.ipText);
     notifyUser(L"XeniaBridge: connected");
   }
-  if (any != was) broadcast(XN_LIVE_CONNECTIONCHANGED,
+  if (any != was) titleBroadcast(XN_LIVE_CONNECTIONCHANGED,
       any ? XONLINE_S_LOGON_CONNECTION_ESTABLISHED : XONLINE_S_LOGON_DISCONNECTED);
-  broadcast(XN_SYS_SIGNINCHANGED, mask);
+  titleBroadcast(XN_SYS_SIGNINCHANGED, mask);
   s_nextTry = GetTickCount() + (any ? 2000 : RETRY_MS);
 }
 
@@ -235,7 +239,7 @@ BOOL APIENTRY DllMain(HANDLE, DWORD reason, void*) {
   if (reason != DLL_PROCESS_ATTACH) return TRUE;
   logInit();
   s_beginLock.init();
-  logf("XeniaBridge 1.7 loaded");
+  logf("XeniaBridge 1.9 loaded");
   logf("Launch hook: %s", hooksInstallLaunch() ? "installed" : "not available, watching titles");
   HANDLE thread = 0;
   DWORD id = 0;

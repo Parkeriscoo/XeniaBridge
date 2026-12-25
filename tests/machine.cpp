@@ -449,6 +449,21 @@ static SOCKADDR_IN getAddress(u32 a) {
   if (r16(a) != AF_INET) die("address family %u", r16(a));
   return s;
 }
+Box g_box; int g_boxRefusals; u16 g_buttons; int g_liveblock;
+void answer(int button, const std::string& typed) {
+  if (!g_box.open) die("no dialog to answer");
+  if (g_box.keyboard) for (size_t i = 0; i <= typed.size(); ++i) w16(g_box.result + (u32)i * 2, i < typed.size() ? (u8)typed[i] : 0);
+  else w32(g_box.result, button);
+  g_box.open = false;
+  w32(g_box.overlapped, button < 0 ? 1223 : 0);
+}
+static u64 show(const Box& box) {
+  if (s_current->system) die("a dialog from a system thread");
+  if (g_boxRefusals > 0) { --g_boxRefusals; return 5; }
+  if (g_box.open) return 5;
+  g_box = box; g_box.open = true; w32(box.overlapped, 997); return 997;
+}
+
 static u64 sock(int result) { if (result < 0) s_wsaError = WSAGetLastError(); return (u64)(s64)result; }
 static void title(const char* name) { if (s_current != &s_main) return; g_native.push_back(name); }
 
@@ -528,11 +543,15 @@ static void native(Cpu& c, Lib lib, u32 ord) {
     case 341: w32(s_current->pcr + 0x800 + a(0) * 4, a(1)); result = 1; break;
     case 204: { u32 size = (r32(a(1)) + 0xFFFF) & ~0xFFFF; if (!r32(a(0))) { s_heap = (s_heap + 0xFFFF) & ~0xFFFF; w32(a(0), alloc(size)); } w32(a(1), size); break; }
     case 220: break;
-    case 405: { std::string n = rstr(a(0)); w32(a(1), n == "xam.xex" ? g_xam.entry : 0x1); break; }
-    case 407: { Lib l = a(0) == g_xam.entry ? XAM : KRNL; w32(a(2), trap(l, a(1))); break; }
+    case 405: { std::string n = rstr(a(0)); if (n == "launch.xex") { if (g_liveblock < 0) result = 0xC0000225u; else w32(a(1), 2); break; } w32(a(1), n == "xam.xex" ? g_xam.entry : 0x1); break; }
+    case 407: { if (a(0) == 2) { static u32 info; if (!info) { info = alloc(8); memcpy(g_mem + info, "DL30", 4); } w32(a(2), a(1) == 1 ? info : trap(DASH, a(1))); break; } Lib l = a(0) == g_xam.entry ? XAM : KRNL; w32(a(2), trap(l, a(1))); break; }
     case 408: { endTitle(); g_commandLine = rstr(a(1)); w32(g_exeVar, g_next.entry); g_native.push_back("XexLoadExecutable"); break; }
     case 409: { if (g_dll.entry) { linkModules({g_next, g_dll}); if (a(3)) w32(a(3), g_dll.entry); } g_native.push_back("XexLoadImage"); break; }
     default: die("kernel import %u is not implemented", ord);
+  } else if (lib == DASH) {
+    if (rstr(a(0)) != "liveblock" || (ord != 9 && ord != 10)) die("Dashlaunch call %u", ord);
+    if (ord == 9) w32(a(1), g_liveblock); else g_liveblock = r32(a(1));
+    result = 1;
   } else switch (ord) {
     case 1: case 36: title("WSAStartup"); break;
     case 51: case 80: { u32 p = a(1); if (s_current == &s_main) g_lastStartupFlags = p ? r8(p + 1) : 0; if (g_insecureRefused && p && (r8(p + 1) & 1)) result = 10022; break; }
@@ -578,6 +597,10 @@ static void native(Cpu& c, Lib lib, u32 ord) {
       if (getaddrinfo(rstr(a(1)).c_str(), 0, &hint, &i) == 0) { w32(d + 4, 1); memcpy(g_mem + d + 8, &((SOCKADDR_IN*)i->ai_addr)->sin_addr, 4); } else w32(d, 11001); w32(a(3), d); break; }
     case 68: break;
     case 73: { u32 x = a(1); memset(g_mem + x, 0, 36); u32 ip = inet_addr((g_lanIp.empty() ? g_localIp : g_lanIp).c_str()); memcpy(g_mem + x, &ip, 4); const u8 mac[6] = {0x00, 0x22, 0x48, 0x11, 0x22, 0x33}; memcpy(g_mem + x + 10, mac, 6); result = 0x20 | 4; break; }
+    case 401: { u32 s = a(2); if (a(0)) { result = 1167; break; } memset(g_mem + s, 0, 16); w16(s + 4, g_box.open ? 0 : g_buttons); break; }
+    case 705: { Box b; b.keyboard = true; b.title = rwstr(a(3)); b.text = rwstr(a(4)); b.result = a(5); b.overlapped = a(7); if (a(6) != 16) die("keyboard size"); result = show(b); break; }
+    case 714: { Box b; b.title = rwstr(a(1)); b.text = rwstr(a(2)); if (a(3) < 1 || a(3) > 3) die("%u buttons", a(3));
+      for (u32 i = 0; i < a(3); ++i) b.buttons.push_back(rwstr(r32(a(4) + i * 4))); b.result = a(7); b.overlapped = r32((u32)r[1] + 0x54); result = show(b); break; }
     case 463: { u32 m = r32(g_exeVar), id = m ? headerField(r32(m + 0x58), 0x40006) : 0; result = id ? r32(id + 12) : 0; break; }
     case 0x292: break;
     case 0x293: for (int i = 0; i < 4; ++i) w32(a(i), 1); break;
@@ -590,7 +613,8 @@ static void native(Cpu& c, Lib lib, u32 ord) {
     case 529: result = 0x80070525; break;
     case 530: w32(a(2), 0); break;
     case 551: { u32 u = a(0), p = a(2); memset(g_mem + p, 0, 40); if (u > 3 || !g_signin[u]) { result = 0x525; break; } w64(p, g_offlineXuid[u]); w32(p + 12, g_signin[u]); strcpy((char*)g_mem + p + 24, g_gamertag[u]); break; }
-    case 0x21B: case 0x221: result = 0; break;
+    case 0x21B: case 0x221: case 0x217: result = 0; break;
+    case 0x222: result = 0x00300001; break;
     case 0x256: result = g_parental[a(0)]; break;
     case 0x28E: { char t[64]; sprintf(t, "broadcast %08X %08X", a(0), a(1)); g_events.push_back(t); break; }
     case 0x290: g_events.push_back("notify " + rwstr(a(3))); break;

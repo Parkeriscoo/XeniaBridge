@@ -996,3 +996,59 @@ bool xgiCancel(XOVERLAPPED* overlapped) {
   if (slot) slot->cancelled = true;
   return slot != 0;
 }
+
+// ---- For the menu ------------------------------------------------------------------
+static bool fetchList(Reply* reply) {
+  char path[64];
+  _snprintf(path, sizeof(path), "title/%08X/sessions/search", g_title.titleId);
+  return httpRequest("GET", path, 0, 0, false, reply);
+}
+
+int sessionsListed(ListedSession* out, int cap) {
+  Reply reply;
+  if (!fetchList(&reply)) return -1;
+  const core::Json list = reply.json();
+  core::Json item;
+  const char* c = 0;
+  int count = 0;
+  SessionInfo s;
+  while (count < cap && list.next(c, item)) {
+    if (!core::readSession(item, &s)) continue;
+    ListedSession& entry = out[count++];
+    entry.id = s.id;
+    entry.host = item.get("xuid").hex64();
+    entry.filled = s.filledPublic + s.filledPrivate;
+    entry.slots = s.publicSlots + s.privateSlots;
+  }
+  return count;
+}
+
+bool sessionJoined(u64 id) {
+  Guard guard(s_lock);
+  for (int i = 0; i < kSessions; ++i) {
+    if (s_sessions[i].used && kidToU64(s_sessions[i].d.sessionInfo.sessionID) == id) return true;
+  }
+  return false;
+}
+
+int sessionInfo(u64 id, XSESSION_INFO* out) {
+  // The server still answers for a deleted session, but no longer lists it.
+  bool listed = false;
+  {
+    Reply reply;
+    if (!fetchList(&reply)) return SESSION_GONE;
+    const core::Json list = reply.json();
+    core::Json item;
+    const char* c = 0;
+    while (!listed && list.next(c, item)) listed = item.get("id").hex64() == id;
+  }
+  SessionInfo s;
+  if (!listed || !fetchSession(id, &s)) return SESSION_GONE;
+  if ((s.flags & XSESSION_CREATE_JOIN_VIA_PRESENCE_DISABLED) && !(s.flags & F_MATCH)) return SESSION_CLOSED;
+  if (!s.openPublic && !s.openPrivate) return SESSION_FULL;
+  XSESSION_SEARCHRESULT result;
+  memset(&result, 0, sizeof(result));
+  fillResult(s, &result);
+  *out = result.info;
+  return SESSION_OPEN;
+}

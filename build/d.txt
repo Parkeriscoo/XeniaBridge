@@ -10,6 +10,7 @@ Loading and title launches
   ok   the dashboard is not touched
   ok   every planned import is redirected
 Sign-in
+  ok   the real LIVE is blocked before the game runs
   ok   XNet starts without security
   ok   the title sees a player signed in to LIVE
        signing in ran 0 million instructions
@@ -18,6 +19,8 @@ Sign-in
   ok   XUID maps back to the user
   ok   multiplayer is allowed
   ok   parental controls still block it
+  ok   a profile without Gold has it in the game
+  ok   other players are left alone
   ok   NAT type is open
   ok   logon status is connected
   ok   the player is told about it
@@ -72,6 +75,40 @@ Game traffic
   ok   a join logs the host's address
   ok   leaving with an empty second player works
   ok   and the first player has left
+Menu
+  ok   other buttons reach the game
+  ok   without a join there is no invite
+  ok   Back + LB is kept from the game until both are released
+  ok   and opens the menu
+  ok   an empty friends list, also when the console is still busy
+  ok   adding a friend shows the keyboard
+  ok   an unknown gamertag is reported
+  ok   players can't add themselves
+  ok   a friend is found and saved
+  ok   B on the keyboard goes back
+  ok   B closes the menu
+  ok   a friend without a session
+  ok   can't be joined
+  ok   a friend in a session, with what they are doing
+  ok   not joined twice
+  ok   leaving that session
+  ok   joining tells the game that an invite was accepted
+  ok   only for the player who joined
+  ok   the game reads who and which game
+  ok   with the same address a search gives
+  ok   which is logged
+  ok   the session list shows host, players and presence
+  ok   a friend isn't offered as a new one
+  ok   a session that just closed is reported
+  ok   a long list is split into pages
+  ok   every host can be reached
+  ok   a full session is reported
+  ok   a session closed to friends isn't joined
+  ok   a host can be added as a friend
+  ok   and removed again
+  ok   a game that ignores the join is reported
+  ok   an unexpected friends file is left alone
+  ok   the session can be joined again
 Migration, weighted search and guest exit
   ok   XSessionMigrateHost to the console
   ok   the server shows the console as host
@@ -87,7 +124,7 @@ Sign-out, server outage and restart
   ok   the player stays local
   ok   online sessions fail cleanly
   ok   logon status comes from the console again
-  ok   Enabled = 0 leaves titles alone
+  ok   Enabled = 0 leaves titles and LIVE alone
   ok   a missing sockpatch is reported
   ok   the server can be given by name
 Launch hook missed, settings missing
@@ -99,6 +136,8 @@ Games that keep their networking in DLLs
   ok   a DLL is redirected when the game loads it
   ok   and the game gets online through it
   ok   the game hosts a session
+  ok   LIVE is blocked for it
+  ok   and allowed again on the dashboard
   ok   quitting to the dashboard removes it from the server
   ok   DLLs that were already loaded are redirected too
   ok   system modules are left alone
@@ -113,5 +152,8 @@ Router ports
   ok   quitting closes only the console's ports
   ok   a router with only permanent entries works
   ok   a refused takeover is reported
+  ok   liveblock from launch.ini stays on
+  ok   BlockLive = 0 leaves it off
+  ok   without Dashlaunch everything else still works
 
-101 checks, 0 failed
+142 checks, 0 failed

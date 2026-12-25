@@ -42,7 +42,7 @@ struct Thread {
   std::vector<std::vector<u64>> apcs;
 };
 
-enum Lib { XAM = 0, KRNL = 1 };
+enum Lib { XAM = 0, KRNL = 1, DASH = 2 };
 struct Import { Lib lib; u32 ordinal; };
 struct Module { u32 entry, header; std::string name; };
 
@@ -72,6 +72,12 @@ extern std::string g_localIp;                   // Address the console connects 
 extern std::string g_lanIp;                     // Its address behind a router, if any.
 extern u16 g_ssdpPort;                          // The test router on 127.0.0.9. 0 for none.
 extern bool g_multicastBlocked;
+struct Box { bool open = false, keyboard = false; std::string title, text; std::vector<std::string> buttons; u32 result = 0, overlapped = 0; };
+extern Box g_box;                               // The dialog on screen.
+extern int g_boxRefusals;                       // How many times the console says that it is busy.
+extern int g_liveblock;                         // Dashlaunch's option, -1 without Dashlaunch.
+extern u16 g_buttons;                           // Held on the controller.
+void answer(int button, const std::string& typed = "");   // -1 for B.
 extern std::vector<std::string> g_events;       // Notifications and broadcasts.
 extern std::vector<std::string> g_native;       // Calls that reached the real functions.
 extern std::vector<std::pair<u32, u32>> g_notify;

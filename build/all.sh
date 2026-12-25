@@ -1,4 +1,4 @@
-cd /e/Projects/XeniaBridge/XeniaBridgePlugin/tests
+cd /e/Projects/XeniaBridge/tests
 P="powershell -NoProfile -ExecutionPolicy Bypass -File"
 $P run.ps1 -Kind devkit -Port 36100 > ../build/d.txt 2>&1 &
 $P run.ps1 -Kind retail -Port 36200 > ../build/r.txt 2>&1 &

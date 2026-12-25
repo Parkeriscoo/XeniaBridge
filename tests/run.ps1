@@ -2,7 +2,7 @@
 # port. The server always uses a database named xenia, so the test starts a private
 # MongoDB instead of the installed one. Needs MongoDB, a built Xenia-WebServices and Visual Studio.
 param(
-  [string]$Server = (Join-Path $PSScriptRoot "..\..\Xenia-WebServices"),
+  [string]$Server = (Join-Path $PSScriptRoot "..\Xenia-WebServices"),
   [string]$XexTool = "E:\Projects\GTA-Main\GTAClient\gtaME\xextool.exe",
   [string]$Mongod = "",
   [ValidateSet("devkit", "retail", "https")][string]$Kind = "devkit",

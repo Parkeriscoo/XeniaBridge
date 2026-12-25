@@ -115,7 +115,7 @@ static std::string ipAt(u32 a) { in_addr i; memcpy(&i, g_mem + a, 4); return ine
 static const std::vector<Import> kImports = {
   {XAM,1},{XAM,0x24},{XAM,0x33},{XAM,0x50},{XAM,3},{XAM,4},{XAM,0xB},{XAM,0xC},{XAM,0x14},{XAM,0x15},{XAM,0x18},{XAM,0x19},{XAM,0x37},{XAM,0x38},{XAM,0x39},{XAM,0x3A},
   {XAM,0x3C},{XAM,0x3F},{XAM,0x40},{XAM,0x41},{XAM,0x42},{XAM,0x45},{XAM,0x46},{XAM,0x47},{XAM,0x48},{XAM,0x49},{XAM,0x4D},{XAM,0x51},{XAM,0x52},{XAM,0x1F4},{XAM,0x1F7},{XAM,0x1F8},
-  {XAM,0x1FB},{XAM,0x1FC},{XAM,0x20A},{XAM,0x210},{XAM,0x211},{XAM,0x212},{XAM,0x21B},{XAM,0x221},{XAM,0x227},{XAM,0x28B},{XAM,0x36},{KRNL,0x199}};
+  {XAM,0x1FB},{XAM,0x1FC},{XAM,0x20A},{XAM,0x210},{XAM,0x211},{XAM,0x212},{XAM,0x21B},{XAM,0x221},{XAM,0x227},{XAM,0x28B},{XAM,0x36},{XAM,0x191},{XAM,0x217},{XAM,0x222},{KRNL,0x199}};
 
 static void launch(u32 base, u32 titleId) {
   g_titleContext = false;
@@ -176,7 +176,7 @@ int main(int argc, char** argv) {
 
   printf("Loading and title launches\n");
   check(call(pluginEntry(), {g_plugin.entry, 1, 0}) == 1, "DllMain succeeds");
-  check(logged(dir, "XeniaBridge 1.7 loaded"), "the log exists as soon as the plugin loads", readLog(dir));
+  check(logged(dir, "XeniaBridge 1.9 loaded"), "the log exists as soon as the plugin loads", readLog(dir));
   check(r32(thunk(g_xam, KRNL, 0x198) - 16) != trap(KRNL, 0x198), "xam's launch call is hooked");
   check(r32(thunk(g_xam, KRNL, 0x199) - 16) == trap(KRNL, 0x199), "xam's own image loads are left alone");
   launch(0x82000000, 0xFFFE07D1);
@@ -188,6 +188,7 @@ int main(int argc, char** argv) {
   check(left == 2 && which == "4 54 ", "every planned import is redirected", which);
 
   printf("Sign-in\n");
+  check(g_liveblock == 1 && logged(dir, "Xbox LIVE is blocked while"), "the real LIVE is blocked before the game runs");
   X(0x33, {1, 0});
   check((g_lastStartupFlags & 1) != 0, "XNet starts without security");
   X(1, {1, 0x0202, alloc(0x200)});
@@ -200,6 +201,8 @@ int main(int argc, char** argv) {
   u32 index = dwords({9}); X(0x211, {kXuid, 0, index}); check(r32(index) == 0, "XUID maps back to the user");
   u32 granted = dwords({0}); X(0x212, {0, 254, granted}); check(r32(granted) == 1, "multiplayer is allowed");
   g_parental[0] = true; X(0x212, {0, 254, granted}); check(r32(granted) == 0, "parental controls still block it"); g_parental[0] = false;
+  check(X(0x21B, {0}) == 6 && X(0x217, {kXuid}) == 6 && X(0x222, {0}) == 0x00600001, "a profile without Gold has it in the game");
+  check(X(0x21B, {1}) == 0 && X(0x217, {kXeniaXuid}) == 0 && X(0x222, {1}) == 0x00300001, "other players are left alone");
   u32 nat = dwords({0}); check(X(0x1F4, {0xFC, 0x58006, nat, 0}) == 0 && r32(nat) == 1, "NAT type is open");
   check(X(0x1F4, {0xFC, 0x58003, 0, 0}) == 0x001510F0, "logon status is connected");
   check(wait([] { return std::find(g_events.begin(), g_events.end(), "notify XeniaBridge: connected") != g_events.end(); }), "the player is told about it");
@@ -314,6 +317,65 @@ int main(int argc, char** argv) {
   check(async(0xB0013, dwords({0x2000, 2, 0, two, 0}), 0x14) == 0, "leaving with an empty second player works", hex(s_last, 8));
   size = dwords({0x80 + 0x10 * 8}); sync(0xB001D, dwords({0x2000, size, det}), 12);
   check(r32(det + 0x20) == 0, "and the first player has left", std::to_string(r32(det + 0x20)));
+  printf("Menu\n");
+  const std::string friends = dir + "\\XeniaBridge.friends.txt"; remove(friends.c_str());
+  auto file = [&] { std::string s; FILE* f = fopen(friends.c_str(), "rb"); if (!f) return s; char b[4096]; s.assign(b, fread(b, 1, sizeof(b), f)); fclose(f); return s; };
+  auto saw = [](const std::string& title, const std::string& text) { bool ok = wait([&] { return g_box.open && g_box.title == title && g_box.text.find(text) != std::string::npos; }, 8000);
+    if (!ok) printf("       on screen: %d '%s' '%s'\n", g_box.open, g_box.title.c_str(), g_box.text.c_str()); return ok; };
+  auto press = [](const std::string& name) { for (size_t i = 0; i < g_box.buttons.size(); ++i) if (g_box.buttons[i] == name) { answer((int)i); return true; } printf("       no button %s\n", name.c_str()); return false; };
+  u32 pad = alloc(16);
+  auto held = [&](u16 b) { g_buttons = b; X(0x191, {0, 1, pad}); return r16(pad + 4); };
+  auto openMenu = [&] { wait([] { return false; }, 250); held(0x120); held(0); return saw("XeniaBridge", "Join someone"); };
+  auto takeInvite = [&](u32 user, u32 to) { u32 args = alloc(0x208), u = dwords({user}); memset(g_mem + args, 0, 0x208); w32(args, 4); w64(args + 8, u); w32(args + 16, 4); w64(args + 24, to); w32(args + 0x200, 2); return X(0x1F4, {0xFC, 0x58023, alloc(64), args}); };
+  u32 inv = alloc(88); g_events.clear();
+  check(held(0x1000) == 0x1000 && held(0x20) == 0x20 && held(0x100) == 0x100 && held(0) == 0, "other buttons reach the game");
+  check(takeInvite(0, inv) == 0x80004005, "without a join there is no invite");
+  check(held(0x1120) == 0x1000 && held(0x1020) == 0x1000 && held(0) == 0 && held(0x20) == 0x20, "Back + LB is kept from the game until both are released"); held(0);
+  check(saw("XeniaBridge", "Join someone") && g_box.buttons == std::vector<std::string>({"Friends", "Sessions"}), "and opens the menu");
+  g_boxRefusals = 3; press("Friends");
+  check(saw("Friends", "No friends yet"), "an empty friends list, also when the console is still busy");
+  press("Add friend"); check(saw("Add friend", "gamertag") && g_box.keyboard, "adding a friend shows the keyboard");
+  answer(0, "Nobody Here"); check(saw("XeniaBridge", "No player with that gamertag"), "an unknown gamertag is reported"); press("OK");
+  saw("Friends", ""); press("Add friend"); saw("Add friend", ""); answer(0, "ConsolePlayer"); check(saw("XeniaBridge", "That is you"), "players can't add themselves"); press("OK");
+  saw("Friends", ""); press("Add friend"); saw("Add friend", ""); answer(0, "XeniaPlayer"); check(saw("XeniaBridge", "XeniaPlayer was added") && file() == "0009000012345678 XeniaPlayer\r\n", "a friend is found and saved", file()); press("OK");
+  saw("Friends", ""); press("Add friend"); saw("Add friend", ""); answer(-1); check(saw("Friends", "XeniaPlayer"), "B on the keyboard goes back");
+  answer(-1); check(!wait([] { return g_box.open; }, 300), "B closes the menu");
+  http("POST", kSessions + "/" + xid + "/leave", "{\"xuids\":[\"0009000012345678\"]}");
+  openMenu(); press("Friends"); check(saw("Friends", "XeniaPlayer: not in a session"), "a friend without a session");
+  press("XeniaPlayer"); check(saw("XeniaPlayer", "not in a session") && g_box.buttons.size() == 1, "can't be joined"); answer(-1); saw("Friends", ""); answer(-1);
+  http("POST", kSessions + "/" + xid + "/prejoin", "{\"xuids\":[\"0009000012345678\"]}");
+  http("POST", "players/setpresence", "{\"presence\":[{\"xuid\":\"0009000012345678\",\"richPresence\":\"Dark Carnival\\nIn a lobby\"}]}");
+  openMenu(); press("Friends"); check(saw("Friends", "XeniaPlayer: Dark Carnival In a lobby"), "a friend in a session, with what they are doing");
+  press("XeniaPlayer"); saw("XeniaPlayer", ""); press("Join session"); check(saw("XeniaBridge", "already in this session"), "not joined twice"); press("OK");
+  check(async(0xB0011, dwords({0x2000, 0, 0, 0}), 16) == 0, "leaving that session");
+  openMenu(); press("Friends"); saw("Friends", "XeniaPlayer"); press("XeniaPlayer"); saw("XeniaPlayer", ""); press("Join session");
+  check(wait([] { return std::find(g_events.begin(), g_events.end(), "broadcast 02000002 00000000") != g_events.end(); }), "joining tells the game that an invite was accepted");
+  check(takeInvite(1, inv) == 0x80004005, "only for the player who joined");
+  check(takeInvite(0, inv) == 0 && r64(inv) == kXuid && r64(inv + 8) == kXeniaXuid && r32(inv + 16) == kTitle, "the game reads who and which game");
+  check(!memcmp(g_mem + inv + 24, g_mem + res, 60) || !memcmp(g_mem + inv + 20, g_mem + res, 60), "with the same address a search gives");
+  check(wait([&] { return logged(dir, "Menu: the game took the invite"); }), "which is logged");
+  openMenu(); press("Sessions"); check(saw("Sessions", "XeniaPlayer: ") && g_box.text.find("/8, Dark Carnival In a lobby") != std::string::npos, "the session list shows host, players and presence", g_box.text);
+  press("XeniaPlayer"); check(saw("XeniaPlayer", "/8") && g_box.buttons.size() == 1, "a friend isn't offered as a new one");
+  http("DELETE", kSessions + "/" + xid); g_events.clear(); press("Join session"); check(saw("XeniaBridge", "no longer open") && g_events.empty(), "a session that just closed is reported"); press("OK");
+  for (int i = 0; i < 4; ++i) { const std::string n = std::to_string(i), x = "000900006666666" + n, s = "80aabbccddee660" + n, ip = "127.0.0.1" + n, m = "00155d01060" + n;
+    http("POST", "players", "{\"xuid\":\"" + x + "\",\"gamertag\":\"Host " + n + "\",\"machineId\":\"fa00" + m + "\",\"hostAddress\":\"" + ip + "\",\"macAddress\":\"" + m + "\",\"settings\":{}}");
+    http("POST", kSessions, "{\"sessionId\":\"" + s + "\",\"xuid\":\"" + x + "\",\"title\":\"T\",\"mediaId\":\"1234ABCD\",\"version\":\"2\",\"flags\":" + (i == 3 ? "515" : "47") + ",\"publicSlotsCount\":" + (i == 2 ? "0" : "4") + ",\"privateSlotsCount\":0,\"userIndex\":0,\"hostAddress\":\"" + ip + "\",\"macAddress\":\"" + m + "\",\"port\":36000}");
+    http("POST", kSessions + "/" + s + "/properties", "{\"properties\":[" + prop32(0x800B, 3) + "," + prop32(0x800A, 1) + "," + prop32(0x10000002, 1) + "]}"); }
+  auto page = [&](const std::string& name) { for (int i = 0; i < 4; ++i) { if (!saw("Sessions", "")) return false; for (auto& b : g_box.buttons) if (b == name) return press(name); std::string was = g_box.text; press("More"); } return false; };
+  openMenu(); press("Sessions"); check(saw("Sessions", "Host ") && g_box.buttons.size() == 3 && g_box.buttons[2] == "More", "a long list is split into pages", g_box.text);
+  check(page("Host 2") && saw("Host 2", "0/0"), "every host can be reached"); press("Join session"); check(saw("XeniaBridge", "session is full"), "a full session is reported"); press("OK");
+  openMenu(); press("Sessions"); check(!page("Host 3") || (saw("Host 3", "") && press("Join session") && saw("XeniaBridge", "can't be joined")), "a session closed to friends isn't joined"); answer(-1); wait([] { return g_box.open; }, 300); if (g_box.open) answer(-1);
+  openMenu(); press("Sessions"); page("Host 1"); saw("Host 1", ""); press("Add friend"); check(saw("XeniaBridge", "Host 1 was added") && file() == "0009000012345678 XeniaPlayer\r\n0009000066666661 Host 1\r\n", "a host can be added as a friend", file()); press("OK"); saw("Sessions", ""); answer(-1);
+  openMenu(); press("Friends"); saw("Friends", "XeniaPlayer"); press("XeniaPlayer"); saw("XeniaPlayer", ""); press("Remove friend"); check(saw("Friends", "Host 1") && file() == "0009000066666661 Host 1\r\n", "and removed again", file()); answer(-1);
+  g_events.clear(); openMenu(); press("Sessions"); page("Host 0"); saw("Host 0", ""); press("Join session");
+  check(wait([] { return std::find(g_events.begin(), g_events.end(), "notify XeniaBridge: this game didn't react, try its own menu") != g_events.end(); }, 14000), "a game that ignores the join is reported");
+  openMenu(); { FILE* f = fopen(friends.c_str(), "wb"); std::string big(5000, 'x'); fwrite(big.data(), 1, big.size(), f); fclose(f); }
+  press("Friends"); check(saw("XeniaBridge", "could not be read") && file().size() == 4096, "an unexpected friends file is left alone"); press("OK"); remove(friends.c_str());
+  for (int i = 0; i < 4; ++i) http("DELETE", kSessions + "/80aabbccddee660" + std::to_string(i));
+  // Back to a guest session for the next part.
+  http("POST", kSessions, "{\"sessionId\":\"" + xid + "\",\"xuid\":\"" + upper(hex(kXeniaXuid, 16)) + "\",\"title\":\"Test\",\"mediaId\":\"1234ABCD\",\"version\":\"2\",\"flags\":47,\"publicSlotsCount\":8,\"privateSlotsCount\":0,\"userIndex\":0,\"hostAddress\":\"127.0.0.2\",\"macAddress\":\"00155d010203\",\"port\":36000}");
+  check(async(0xB0010, dwords({0x2000, 0x2E, 8, 0, 0, join, nonce}), 0x1C) == 0, "the session can be joined again", hex(s_last, 8));
+
   printf("Migration, weighted search and guest exit\n");
   u32 mi = alloc(60); memcpy(g_mem + mi, g_mem + join, 60);
   check(async(0xB001E, dwords({0x2000, mi, 0}), 12) == 0 && r64(mi) != r64(join), "XSessionMigrateHost to the console", hex(s_last, 8));
@@ -337,7 +399,7 @@ int main(int argc, char** argv) {
   hostSession(0x1000, 0x2F, info, nonce); check(s_last == 0x80155204 || (s_last >> 16) == 0x8015, "online sessions fail cleanly", hex(s_last, 8));
   check(X(0x1F4, {0xFC, 0x58003, 0, 0}) == 0x80004005, "logon status comes from the console again");
   writeIni(dir, "Server = " + s_server + "\r\nEnabled = 0\r\n");
-  launch(0x85000000, kTitle); check(!patched(3), "Enabled = 0 leaves titles alone");
+  launch(0x85000000, kTitle); check(!patched(3) && g_liveblock == 0, "Enabled = 0 leaves titles and LIVE alone");
   g_insecureRefused = true;
   writeIni(dir, "Server = " + s_named + "\r\n");
   launch(0x86000000, kTitle); X(1, {1, 0x0202, alloc(0x200)}); X(3, {1, 2, 2, 17});
@@ -374,7 +436,9 @@ int main(int argc, char** argv) {
   const std::string cs = "title/5841125A/sessions/";
   check(hostSession(0x4000, 0x2F, info, nonce) == 0 && http("GET", cs + hex(r64(info), 16)).status == 200, "the game hosts a session", hex(s_last, 8));
   const std::string quitId = cs + hex(r64(info), 16);
+  check(g_liveblock == 1, "LIVE is blocked for it");
   launch(0x8E000000, 0xFFFE07D1);
+  check(g_liveblock == 0, "and allowed again on the dashboard");
   check(wait([&] { return http("GET", quitId).status == 404; }), "quitting to the dashboard removes it from the server");
   Module launcher = makeModule(0x8C000000, "default.xex", 0x5841125A, {{KRNL, 0x199}});
   Module engine = makeModule(0x8D000000, "engine.dll", 0, kImports), hud = makeModule(0x913E0000, "hud.xex", 0, kImports);
@@ -407,6 +471,12 @@ int main(int argc, char** argv) {
   game(0x87000000); b1 = bindPort(p1, false);
   check(wait([&] { return logged(dir, "still in use by Xenia on 192.168.1.20"); }) && mappedTo(k1) == "192.168.1.20", "a refused takeover is reported");
   X(4, {1, b1});
+  launch(0x88000000, 0xFFFE07D1); g_liveblock = 1; launch(0x8C000000, kTitle); launch(0x89000000, 0xFFFE07D1);
+  check(g_liveblock == 1 && logged(dir, "already blocked by launch.ini"), "liveblock from launch.ini stays on");
+  g_liveblock = 0; writeIni(dir, "Server = " + s_server + "\r\nBlockLive = 0\r\n"); launch(0x8A000000, kTitle);
+  check(g_liveblock == 0 && patched(3), "BlockLive = 0 leaves it off");
+  g_liveblock = -1; writeIni(dir, "Server = " + s_server + "\r\n"); launch(0x8B000000, kTitle);
+  check(patched(3) && logged(dir, "needs Dashlaunch 3"), "without Dashlaunch everything else still works");
   printf("\n%d checks, %d failed\n", s_checks, s_failed);
   return s_failed != 0;
 

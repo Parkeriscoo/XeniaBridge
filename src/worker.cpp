@@ -76,6 +76,7 @@ void workersEnsure() {
     ResumeThread(thread);
     CloseHandle(thread);
   }
+  menuEnsure();
 }
 
 bool workerPost(int queue, JobFn fn, const void* data, int size) {
